@@ -53,7 +53,10 @@ interface PracticeSessionDao {
     @Query(
         """
         SELECT COALESCE(SUM(duration_minutes), 0) FROM practice_sessions
-        WHERE habit_id = :habitId AND timestamp BETWEEN :startEpochMillis AND :endEpochMillis
+        WHERE habit_id = :habitId
+          AND timestamp BETWEEN :startEpochMillis AND :endEpochMillis
+          AND timestamp != 0
+          AND (note IS NULL OR note NOT LIKE 'Historical baseline%')
         """
     )
     fun observeMinutesForHabitInRange(
@@ -62,13 +65,22 @@ interface PracticeSessionDao {
         endEpochMillis: Long
     ): Flow<Int>
 
-    @Query("SELECT COUNT(*) FROM practice_sessions WHERE habit_id = :habitId")
+    @Query(
+        """
+        SELECT COUNT(*) FROM practice_sessions
+        WHERE habit_id = :habitId
+          AND timestamp != 0
+          AND (note IS NULL OR note NOT LIKE 'Historical baseline%')
+        """
+    )
     fun observeSessionCountForHabit(habitId: Long): Flow<Int>
 
     @Query(
         """
         SELECT * FROM practice_sessions
         WHERE habit_id = :habitId
+          AND timestamp != 0
+          AND (note IS NULL OR note NOT LIKE 'Historical baseline%')
         ORDER BY duration_minutes DESC
         LIMIT 1
         """
@@ -84,13 +96,29 @@ interface PracticeSessionDao {
         """
         SELECT COALESCE(SUM(duration_minutes), 0) FROM practice_sessions
         WHERE timestamp BETWEEN :startEpochMillis AND :endEpochMillis
+          AND timestamp != 0
+          AND (note IS NULL OR note NOT LIKE 'Historical baseline%')
         """
     )
     fun observeMinutesTotalInRange(startEpochMillis: Long, endEpochMillis: Long): Flow<Int>
 
-    @Query("SELECT COUNT(*) FROM practice_sessions")
+    @Query(
+        """
+        SELECT COUNT(*) FROM practice_sessions
+        WHERE timestamp != 0
+          AND (note IS NULL OR note NOT LIKE 'Historical baseline%')
+        """
+    )
     fun observeSessionCountTotal(): Flow<Int>
 
-    @Query("SELECT * FROM practice_sessions ORDER BY duration_minutes DESC LIMIT 1")
+    @Query(
+        """
+        SELECT * FROM practice_sessions
+        WHERE timestamp != 0
+          AND (note IS NULL OR note NOT LIKE 'Historical baseline%')
+        ORDER BY duration_minutes DESC
+        LIMIT 1
+        """
+    )
     fun observeLongestSessionOverall(): Flow<PracticeSessionEntity?>
 }

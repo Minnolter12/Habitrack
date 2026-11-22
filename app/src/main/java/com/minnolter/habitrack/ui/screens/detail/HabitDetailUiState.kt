@@ -42,6 +42,7 @@ data class HabitDetailUiState(
 
     // Lifetime statistics
     val sessionCount: Int = 0,
+    val activeDaysCount: Int = 0,
     val averageSessionMinutes: Long = 0L,
     val longestSessionMinutes: Long = 0L,
     val currentStreakDays: Int = 0,

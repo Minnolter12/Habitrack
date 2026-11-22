@@ -18,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -153,20 +154,22 @@ fun HabitractNavHost(
             popExitTransition = { backwardExit() }
         ) {
             composable<Destination.Home>(
+                enterTransition = { fadeIn(tween(200)) },
                 exitTransition = {
                     if (targetState.destination.route?.contains("Detail") == true) {
                         homeExitToDetail()
                     } else {
-                        forwardExit()
+                        fadeOut(tween(200))
                     }
                 },
                 popEnterTransition = {
                     if (initialState.destination.route?.contains("Detail") == true) {
                         homePopEnterFromDetail()
                     } else {
-                        backwardEnter()
+                        fadeIn(tween(200))
                     }
-                }
+                },
+                popExitTransition = { fadeOut(tween(200)) }
             ) { backStackEntry ->
                 val homeViewModel: HomeViewModel = viewModel(
                     viewModelStoreOwner = backStackEntry,
@@ -226,7 +229,12 @@ fun HabitractNavHost(
                 )
             }
 
-            composable<Destination.Settings> {
+            composable<Destination.Settings>(
+                enterTransition = { fadeIn(tween(200)) },
+                exitTransition = { fadeOut(tween(200)) },
+                popEnterTransition = { fadeIn(tween(200)) },
+                popExitTransition = { fadeOut(tween(200)) }
+            ) {
                 val settingsViewModel: SettingsViewModel = viewModel(
                     factory = SettingsViewModelFactory(repository, settingsDataStore, backupManager, authManager)
                 )
@@ -269,16 +277,13 @@ fun HabitractNavHost(
                 onItemSelected = { item ->
                     if (item.route == activeRoute) return@TranslucentPillNavigationBar
 
-                    if (item.route == "home") {
-                        navController.navigate(Destination.Home) {
-                            popUpTo(Destination.Home) { inclusive = true }
-                            launchSingleTop = true
+                    val target = if (item.route == "home") Destination.Home else Destination.Settings
+                    navController.navigate(target) {
+                        popUpTo(navController.graph.findStartDestination().id) {
+                            saveState = true
                         }
-                    } else if (item.route == "settings") {
-                        navController.navigate(Destination.Settings) {
-                            popUpTo(Destination.Home)
-                            launchSingleTop = true
-                        }
+                        launchSingleTop = true
+                        restoreState = true
                     }
                 },
                 modifier = Modifier.align(Alignment.BottomCenter)

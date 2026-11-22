@@ -120,6 +120,13 @@ fun AboutScreen(
                         modifier = Modifier.padding(top = 4.dp)
                     )
 
+                    Text(
+                        text = "Version 0.7.0 (Build 16)",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Color.White.copy(alpha = 0.60f),
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+
                     Spacer(modifier = Modifier.height(20.dp))
                     HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
                     Spacer(modifier = Modifier.height(20.dp))

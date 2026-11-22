@@ -8,10 +8,10 @@
             <InsightsFilterSettings>
               <option name="connection">
                 <ConnectionSetting>
-                  <option name="appId" value="com.minnolter.habitrack" />
-                  <option name="mobileSdkAppId" value="1:123456789012:android:abcdef1234567890" />
-                  <option name="projectId" value="habitrack-app" />
-                  <option name="projectNumber" value="123456789012" />
+                  <option name="appId" value="com.minnolter.habitrack.nightly" />
+                  <option name="mobileSdkAppId" value="1:435617383609:android:33ef5331f069403013c769" />
+                  <option name="projectId" value="habitrack-d7b41" />
+                  <option name="projectNumber" value="435617383609" />
                 </ConnectionSetting>
               </option>
               <option name="signal" value="SIGNAL_UNSPECIFIED" />

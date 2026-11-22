@@ -40,6 +40,17 @@ data class ReleaseNoteGroup(
 
 val CUMULATIVE_RELEASE_NOTES: List<ReleaseNoteGroup> = listOf(
     ReleaseNoteGroup(
+        version = "0.7.0",
+        versionCode = 700,
+        title = "v0.7.0 • Refined Hours Tracking & Animated Streaks",
+        items = listOf(
+            "⏱️ Lifetime vs Period Filtering: Initial baseline foundation hours now correctly filter into Lifetime totals only, keeping Today, Week, Month, and Year hours exact.",
+            "⚡ Total Activity Counter: Total active practice days counter that steadily increments and never resets when missing a day.",
+            "🔥 Animated Streak Badge: Flame-animated badge showing your Current Streak and Longest Streak.",
+            "🧭 Smooth Translucent Pill Nav: Butter-smooth, expandable pill navigation bar with zero layout jitter."
+        )
+    ),
+    ReleaseNoteGroup(
         version = "0.6.0",
         versionCode = 600,
         title = "v0.6.0 • Translucent Pill Nav & 3D Depth Expansion",

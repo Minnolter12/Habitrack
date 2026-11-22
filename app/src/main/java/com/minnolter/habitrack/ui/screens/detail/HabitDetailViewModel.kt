@@ -118,7 +118,7 @@ class HabitDetailViewModel(
 
         val daysSinceCreation = maxOf(1L, java.time.Duration.between(habit.createdAt, now).toDays())
         val weeksSinceCreation = maxOf(1.0f, daysSinceCreation / 7.0f)
-        val weeklyVelocity = (lifetimeMinutes / 60.0f) / weeksSinceCreation
+        val weeklyVelocity = (totalUserMinutes / 60.0f) / weeksSinceCreation
 
         val (nextMilestoneHours, hoursRemaining) = calculateNextMilestone(lifetimeMinutes)
         val (projectedMaster, projectedNextStage, nextStageName) = calculateProjections(lifetimeMinutes, weeklyVelocity, zoneId)
@@ -141,8 +141,9 @@ class HabitDetailViewModel(
             selectedRangeOffset = rangeOffset,
             periodLabel = dateRangeProvider.periodLabel(range, now, rangeOffset),
             filteredMinutes = filteredMinutes,
-            distributionBuckets = buildDistributionBuckets(if (range == TimeRange.LIFETIME) sessions else userSessions, range, now, rangeOffset),
+            distributionBuckets = buildDistributionBuckets(userSessions, range, now, rangeOffset),
             sessionCount = userSessionCount,
+            activeDaysCount = activeDaysCount,
             averageSessionMinutes = averageSessionMinutes,
             longestSessionMinutes = longestSessionMinutes,
             currentStreakDays = currentStreak,

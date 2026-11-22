@@ -2,6 +2,7 @@ package com.minnolter.habitrack.ui.navigation
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandHorizontally
@@ -49,10 +50,8 @@ data class NavItem(
 
 /**
  * A floating, pill-shaped translucent bottom navigation bar.
- *
- * @param items List of navigation items.
- * @param currentRoute The active route currently selected.
- * @param onItemSelected Callback fired when an item is selected.
+ * Expands text for selected item and collapses text for unselected item,
+ * smoothly animating container size with zero layout jitter.
  */
 @Composable
 fun TranslucentPillNavigationBar(
@@ -86,8 +85,15 @@ fun TranslucentPillNavigationBar(
             )
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+                modifier = Modifier
+                    .animateContentSize(
+                        animationSpec = spring(
+                            stiffness = Spring.StiffnessMediumLow,
+                            dampingRatio = Spring.DampingRatioNoBouncy
+                        )
+                    )
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 items.forEach { item ->
@@ -119,7 +125,7 @@ private fun TranslucentPillNavItem(
         } else {
             Color.Transparent
         },
-        animationSpec = spring(stiffness = Spring.StiffnessLow),
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
         label = "nav_item_bg_color"
     )
 
@@ -129,7 +135,7 @@ private fun TranslucentPillNavItem(
         } else {
             Color.White.copy(alpha = 0.60f)
         },
-        animationSpec = spring(stiffness = Spring.StiffnessLow),
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
         label = "nav_item_content_color"
     )
 
@@ -140,7 +146,7 @@ private fun TranslucentPillNavItem(
             .then(
                 if (isSelected) {
                     Modifier.border(
-                        BorderStroke(1.dp, Color(0xFF00E5FF).copy(alpha = 0.35f)),
+                        BorderStroke(1.dp, Color(0xFF00E5FF).copy(alpha = 0.40f)),
                         shape = CircleShape
                     )
                 } else Modifier
@@ -150,12 +156,15 @@ private fun TranslucentPillNavItem(
                 indication = null,
                 onClick = onClick
             )
-            .padding(horizontal = 20.dp, vertical = 10.dp),
+            .padding(
+                horizontal = if (isSelected) 18.dp else 14.dp,
+                vertical = 10.dp
+            ),
         contentAlignment = Alignment.Center
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Icon(
                 imageVector = if (isSelected) item.selectedIcon else item.unselectedIcon,
@@ -166,8 +175,16 @@ private fun TranslucentPillNavItem(
 
             AnimatedVisibility(
                 visible = isSelected,
-                enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start),
-                exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start)
+                enter = fadeIn(animationSpec = spring(stiffness = Spring.StiffnessMediumLow)) +
+                        expandHorizontally(
+                            expandFrom = Alignment.Start,
+                            animationSpec = spring(stiffness = Spring.StiffnessMediumLow)
+                        ),
+                exit = fadeOut(animationSpec = spring(stiffness = Spring.StiffnessMediumLow)) +
+                        shrinkHorizontally(
+                            shrinkTowards = Alignment.Start,
+                            animationSpec = spring(stiffness = Spring.StiffnessMediumLow)
+                        )
             ) {
                 Text(
                     text = item.label,
@@ -176,7 +193,8 @@ private fun TranslucentPillNavItem(
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp
                     ),
-                    maxLines = 1
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }
